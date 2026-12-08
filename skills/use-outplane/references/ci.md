@@ -6,14 +6,15 @@ token, and nobody to answer a prompt.
 ## Four rules cover almost all of it
 
 **1. Do not sign in.** Set `OUTPLANE_TOKEN`. It outranks everything else and the token
-names its own team, so nothing needs linking or selecting.
+acts for its own organization, so nothing needs linking or selecting. Create it in the
+console under API tokens, with the organization the pipeline deploys to selected.
 
 ```bash
 export OUTPLANE_TOKEN=***      # from the runner's secret store
 ```
 
 Never pass it as `--token`: arguments appear in process lists and in most runners' logs.
-Never run `outplane login`, `outplane link` or `outplane team use` in a pipeline; the
+Never run `outplane login`, `outplane link` or `outplane org use` in a pipeline; the
 first needs a person and the other two write to the checkout or the machine.
 
 **2. Pin the version.** A runner that installs the newest release on every run changes
@@ -89,7 +90,7 @@ built again.
 | Command | Why |
 | --- | --- |
 | `outplane login` | Needs a browser or a person to paste a token |
-| `outplane link`, `outplane team use` | Write to the checkout or the machine |
+| `outplane link`, `outplane org use` | Write to the checkout or the machine |
 | `outplane app shell` | Needs a real terminal at both ends. Exits `2` behind a pipe |
 | `outplane hangar connect` | The same: it joins a terminal session. Exits `2` behind a pipe |
 | Destructive commands | Never prompt. They stop with exit `4` |

@@ -1,6 +1,6 @@
-# Signing in, teams, and this directory
+# Signing in, organizations, and this directory
 
-Which credential answers, which team it acts on, and which application a command means
+Which credential answers, which organization it acts on, and which application a command means
 
 **Do not answer a flag, a limit or an allowed value from memory.** Read it:
 
@@ -33,38 +33,48 @@ back to pasting, relay the address to the user the moment it appears.
 `--token-stdin` reads a token from standard input. `--token` takes it as an argument and
 is the form to avoid: arguments are visible in process lists and in most pipeline logs.
 
-A token belongs to one team, so signing in again **adds** a credential rather than
-replacing one.
+A token belongs to one organization, the one selected in the console when it was
+created, so signing in again **adds** a credential rather than replacing one. Signing in
+asks the API once which organization the token acts for; a token the API turns down is
+not stored and fails with `auth.token_rejected`, exit `3`.
 
-## Which team a command acts on
+Tokens are created, listed and revoked in the console. Revoking one takes effect within
+a minute, and removing a member from the organization revokes the tokens they created
+there.
+
+## Which organization a command acts on
 
 The first of these that is set wins, and `outplane status` reports the winner in
-`teamSource`, which is the fastest way to answer "why is it doing that":
+`orgSource`, which is the fastest way to answer "why is it doing that":
 
 | Order | Source |
 | --- | --- |
 | 1 | `--token` |
 | 2 | `OUTPLANE_TOKEN` |
-| 3 | `--team` |
-| 4 | `OUTPLANE_TEAM_ID` |
+| 3 | `--org` |
+| 4 | `OUTPLANE_ORG_ID` |
 | 5 | the directory link |
-| 6 | `outplane team use` |
+| 6 | `outplane org use` |
+
+A token from 1 or 2 decides the organization by itself: it acts for its own organization
+and nothing else. `--org` beside it must name that same organization, or the command
+stops with `context.org_token_conflict`.
 
 ```bash
-outplane status --json                 # who, which team, and why
-outplane team list --json              # teams this machine has a credential for
-outplane team use <slug>               # this machine's default
-outplane app list --team <slug>        # just this once
+outplane status --json                 # who, which organization, and why
+outplane org list --json               # organizations this machine has a credential for
+outplane org use <slug>                # this machine's default
+outplane app list --org <slug>         # just this once
 ```
 
-`team list` lists teams with a **stored credential**, not teams you belong to. A team
-missing from it has not been signed in to on this machine; it does not mean the team
-does not exist. An empty list is a normal result.
+`org list` lists organizations with a **stored credential**, not organizations you
+belong to. One missing from it has not been signed in to on this machine; it does not
+mean the organization does not exist. An empty list is a normal result.
 
 ## Linking a directory
 
 ```bash
-outplane link checkout      # remember the team and the application here
+outplane link checkout      # remember the organization and the application here
 outplane status --json      # confirm it is the one winning
 outplane unlink
 ```
@@ -79,11 +89,14 @@ matching, and a display name shared by two applications is an error rather than 
 ## Status and identity
 
 `status` exits `0` even when nothing is configured: it is a report, and the findings are
-in the fields. Branch on `signedIn`, `expired` and `teamSource`. Use `whoami` when you
-want a command that **fails** on a missing credential.
+in the fields. Branch on `signedIn` and `orgSource`. Use `whoami` when you want a
+command that **fails** on a missing credential.
 
-Neither makes a network request. Expiry is decoded from the token itself, so a token
-revoked in the console still reads as valid here and only fails on the next real command.
+`status` makes no network request, so a token revoked or expired in the console still
+reads as fine there and only fails on the next real command. `whoami` answers a stored
+credential locally too; with `OUTPLANE_TOKEN` it asks the API for the token's
+organization, which makes it the check to run first when a token's validity is the
+question.
 
 ## Repositories
 
@@ -91,9 +104,9 @@ revoked in the console still reads as valid here and only fails on the next real
 outplane repos --json
 ```
 
-The list belongs to the person whose token this is, not to the team, so two members of
-one team can see different repositories and each can only create applications from their
-own. An empty list means nothing has been connected yet, which is done in the console;
+The list belongs to the person who created the token, not to the organization, so two
+members of one organization can see different repositories and each can only create
+applications from their own. An empty list means nothing has been connected yet, which is done in the console;
 the address is in the output and in the error.
 
 ## Updating
@@ -112,13 +125,12 @@ this is the command that fixes it. It is the one failure with a single known rem
 ## When there is no command for it
 
 ```bash
-outplane api GET /App/GetAppsByTeamId
+outplane api GET /App/GetAppsByOrganizationId
 outplane api POST /Some/Endpoint --data @body.json --yes
 ```
 
 An escape hatch to the API for endpoints the CLI has no command for. It handles the
-credential, the team header and the response envelope; what is left is the method and
-the path.
+credential and the response envelope; what is left is the method and the path.
 
 It behaves like an escape hatch on purpose. It cannot tell what a call will change, so
 anything other than a read needs `--yes`, and **under an agent harness a write is refused

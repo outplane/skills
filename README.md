@@ -3,7 +3,7 @@
 Teaches a coding agent to deploy and operate applications on
 [Out Plane](https://outplane.com): applications and deployments, environment variables,
 ports, custom domains, volumes, S3 compatible buckets, managed PostgreSQL, IP access,
-logs and metrics, and Hangars, the team's cloud machines for coding agents.
+logs and metrics, and Hangars, the organization's cloud machines for coding agents.
 
 One skill, `use-outplane`. It loads on its own when the conversation is about Out Plane,
 so there is nothing to remember and nothing to type.
@@ -103,7 +103,7 @@ skills/use-outplane/
     ├── operate.md        logs, requests, metrics, shell, instances, scale, pause
     ├── manage.md         app lifecycle, registry credentials
     ├── hangars.md        hangar, machines for coding agents
-    ├── session.md        login, link, team, status, update, api
+    ├── session.md        login, link, org, status, update, api
     ├── errors.md         exit codes, the error object, every error code
     └── ci.md             running where there is no terminal
 ```

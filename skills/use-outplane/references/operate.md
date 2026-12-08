@@ -99,7 +99,7 @@ The flag you leave out is filled in from the current setting, which is read firs
 two callers scaling the same application at the same time can overwrite each other.
 
 A size above the plan's allowance is exit `7`, not a validation error: the list of
-allowed sizes belongs to the team, and `outplane schema app scale` enumerates the codes.
+allowed sizes belongs to the organization, and `outplane schema app scale` enumerates the codes.
 
 ## Stopping without deleting
 

@@ -11,10 +11,10 @@ Every failure arrives as one object, on standard output, in a structured format:
   "error": {
     "kind": "not_found",
     "code": "app.not_found",
-    "message": "No application called checkout in this team.",
+    "message": "No application called checkout in this organization.",
     "hint": "The name is the permanent one, not the display name.",
     "next_steps": [
-      { "why": "list the applications in this team", "argv": ["outplane", "app", "list"] }
+      { "why": "list the applications in this organization", "argv": ["outplane", "app", "list"] }
     ],
     "retryable": false
   }
@@ -38,7 +38,7 @@ validation, `request_id` for support, and `docs_url`.
 | `0` | | no | The command did what it said. |
 | `1` | `internal` | no | An unexpected failure in the CLI itself. |
 | `2` | `usage` | no | Invalid arguments, unknown flag, or client-side validation failure. |
-| `3` | `auth` | no | Not authenticated, token revoked or expired, or forbidden for this team. |
+| `3` | `auth` | no | Not authenticated, token revoked or expired, or forbidden for this organization. |
 | `4` | `confirmation_required` | no | A destructive operation stopped. Replay the command in confirm_command. |
 | `5` | `not_found` | no | The named resource does not exist, or is not visible to this credential. |
 | `6` | `conflict` | no | The resource already exists, or a concurrent change won. |

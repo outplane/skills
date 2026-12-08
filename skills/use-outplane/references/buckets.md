@@ -33,7 +33,7 @@ single instance.
 
 What a bucket is:
 
-- It belongs to the team, not to an application. Nothing attaches it, and creating or
+- It belongs to the organization, not to an application. Nothing attaches it, and creating or
   changing one involves no deployment.
 - It is reached with an S3 client and an access key. A key opens that one bucket and no
   other, with the permission chosen when it was made.
@@ -51,7 +51,7 @@ outplane bucket create uploads --dry-run --json    # checks the name, sends noth
 outplane bucket create uploads --json
 ```
 
-- **The name is permanent.** No command renames a bucket. It is unique in the team, and
+- **The name is permanent.** No command renames a bucket. It is unique in the organization, and
   the rules for it are in `outplane schema bucket create`.
 - **Private unless `--public` is given.** Make it public only when the user asked for
   files served by link; see Going public, or private.
@@ -177,14 +177,14 @@ outplane bucket update uploads --private --json
 
 Everything else is checked before anything is sent, so an error names the field.
 
-- **Exit `6`, a conflict,** on `bucket create`: the team already has a bucket with that
+- **Exit `6`, a conflict,** on `bucket create`: the organization already has a bucket with that
   name, which includes the one a timed out create made.
 - **Exit `6` on the user's `bucket key create`** is `bucket.key_conflict`: the server
   refused the key's name, not the bucket's. Another key name is the fix.
-- **Exit `7`, a quota, has two causes**, and the error's code says which. A team can
+- **Exit `7`, a quota, has two causes**, and the error's code says which. An organization can
   have a fixed number of buckets, the same on every plan, and this one has them all.
   Retrying never helps and a plan change does not either, so do not send the user to
-  billing. Deleting one makes room. The other cause is a team without an active
+  billing. Deleting one makes room. The other cause is an organization without an active
   subscription, which also refuses a new key and going public; billing is in the
   console. Going private never needs one.
 

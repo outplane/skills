@@ -110,7 +110,7 @@ a database with no profile, or only empty ones, accepts connections from anywher
 Work down this list, cheapest first:
 
 1. `outplane port list --json` — an empty list, or no public port, reaches nothing.
-2. `outplane ip-profile list --json` — if the team uses profiles, check whether one is
+2. `outplane ip-profile list --json` — if the organization uses profiles, check whether one is
    attached and whether the caller's address is in it. A database the application uses
    is not the cause: applications can always connect to a restricted database.
 3. `outplane domain list --app <app> --json` — a route with a null application points

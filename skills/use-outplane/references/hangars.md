@@ -1,6 +1,6 @@
 # Hangars
 
-A machine in the cloud for the team's coding agents, and how to get into it.
+A machine in the cloud for the organization's coding agents, and how to get into it.
 
 **Do not answer a flag, a limit or an allowed value from memory.** Read it:
 
@@ -27,7 +27,7 @@ A Hangar is somewhere for agents to **work**. An application is something that
 | The user wants | Use |
 | --- | --- |
 | Coding agents that keep running after their own machine is closed | A Hangar |
-| One machine the team's agents and people work on together | A Hangar |
+| One machine the organization's agents and people work on together | A Hangar |
 | Something that answers requests at an address | An application, `manage.md` |
 | A repository built and shipped on every push | An application, `deploy.md` |
 
@@ -39,7 +39,7 @@ What a Hangar is:
   Not across a deletion.
 - One terminal session that keeps running between connections. Everyone who joins it
   sees the same screen and types into the same programs.
-- It belongs to the team, not to whoever created it.
+- It belongs to the organization, not to whoever created it.
 - Up to three ports for the dev servers its agents run, opened and closed at any time
   with `hangar port`.
 
@@ -65,7 +65,7 @@ Decide these before running it, because no command changes the first three after
 
 | Question | Flag | Why it matters now |
 | --- | --- | --- |
-| What is it called? | the positional name | **Permanent**, and drawn from the same names as the team's applications |
+| What is it called? | the positional name | **Permanent**, and drawn from the same names as the organization's applications |
 | Which agents? | `--agent`, repeatable, or `--terminal-only` for none | Installed at creation. Without either, the default set the schema names |
 | Which repository, if any? | `--repo owner/name --branch <branch>`, plus `--public-repo` for a public one | Cloned once, on its first start; see A repository on it. Without `--repo`, none |
 | What do they need? | `--env`, `--env-group` | Agents' API keys go here, or the agents sign in from the terminal. `env set --hangar` and `env group assign --hangar` change them later, from its next start |
@@ -75,7 +75,7 @@ The size and the disk are the platform's choice, not a flag. The result reports 
 `size` and `diskGb`.
 
 Everyone who joins the session can read every variable in it. A personal key set here
-is shared with the whole team; say so before setting one.
+is shared with the whole organization; say so before setting one.
 
 The name is stored in lower case and the name as typed becomes the display name. Use
 `name` from the result in every later command. Variable values are never echoed back;
@@ -130,13 +130,13 @@ outplane hangar create worker2 --agent codex --env-group ai-keys --json
 - **Which variable each agent reads:** `ANTHROPIC_API_KEY` for `claude-code`,
   `OPENAI_API_KEY` for `codex`, `CURSOR_API_KEY` for `cursor`, any model provider's key
   for `pi`, `omp` and `opencode`. `devin` signs in from its window only.
-- **The key is the team's.** Everyone who joins the Hangar can read it, so it should be
-  a team key, not someone's personal one. Say so before using one.
+- **The key is the organization's.** Everyone who joins the Hangar can read it, so it
+  should be a shared key, not someone's personal one. Say so before using one.
 - **One group serves every Hangar.** Changing the key later means changing the group.
   Each Hangar picks up the change the next time it starts, at `hangar restart`, or at
   `hangar resume` when it is paused.
 
-Several Hangars are separate machines that work in parallel, up to the team's limit.
+Several Hangars are separate machines that work in parallel, up to the organization's limit.
 Giving one of them a task still happens in its terminal: hand the user
 `outplane hangar connect <name>` for each.
 
@@ -172,7 +172,7 @@ Everything else is checked before anything is sent, so an error names the field.
 
 - **Exit `6`, a conflict.** A Hangar **or an application** holds the name.
   `hangar list` does not show an application's name; `app list` does.
-- **Exit `7`, a quota.** A team can have a fixed number of Hangars, the
+- **Exit `7`, a quota.** An organization can have a fixed number of Hangars, the
   same on every plan, and this one has them all. Retrying never helps and a plan change
   does not either, so do not send the user to billing. Deleting one makes room.
 - **Exit `2`, a variable name the platform reserves.** The platform keeps the prefix
@@ -188,13 +188,13 @@ outplane hangar list --json
 outplane hangar get myhangar --json --fields status,agents
 ```
 
-The list is the whole team's in one response. Variables are never included, in any
+The list is the whole organization's in one response. Variables are never included, in any
 format, and no flag adds them: `env list --hangar` is where they are.
 
 ## Is it busy, is it full
 
 ```bash
-outplane hangar metrics --json                 # every Hangar in the team
+outplane hangar metrics --json                 # every Hangar in the organization
 outplane hangar metrics myhangar --json --fields hangar,status,memoryPercent,diskPercent
 ```
 
@@ -235,8 +235,8 @@ What to do instead:
 2. If the name is in doubt, `outplane hangar connect myhangar --dry-run --json` runs
    anywhere and reports which Hangar it reaches. It joins nothing.
 3. Give the user the command to run in their own terminal, as
-   `outplane hangar connect <name> --team <teamSlug>` with `teamSlug` from
-   `outplane status --json`, as the console does, so it reaches this team whatever
+   `outplane hangar connect <name> --org <orgSlug>` with `orgSlug` from
+   `outplane status --json`, as the console does, so it reaches this organization whatever
    their terminal's default is. The console opens the same session in the browser, one
    tab per window.
 
@@ -253,7 +253,7 @@ Tell them three things with it:
 
 ```bash
 outplane hangar port list myhangar --json
-outplane hangar port set myhangar 3000                # a new port is private HTTP: the team's apps reach it
+outplane hangar port set myhangar 3000                # a new port is private HTTP: the organization's apps reach it
 outplane hangar port set myhangar 3000:http:public    # also open to everyone on the internet
 outplane hangar port unset myhangar 3000 --dry-run    # what would be left
 ```
@@ -262,7 +262,7 @@ The Hangar is always the first argument, never `--app`. The spec is the one `por
 takes, `PORT[:SCHEME[:public|private]]`, and a part left out keeps what the port already
 had; a new port is private HTTP.
 
-- **Private or public.** Every open port is reachable from the team's applications at
+- **Private or public.** Every open port is reachable from the organization's applications at
   `internal`, which is `name:port`. A public one also has `url`: an https address for
   `http` and `h2c`, a host and a port number for `tcp`. **Public is open to everyone on
   the internet**, because a Hangar takes no IP access profile and no custom domain. Keep
@@ -340,7 +340,7 @@ existing Hangar picks up a newer image. It is back in under a minute.
 - **What applies:** it starts with the variables, groups and ports saved by then, so a
   change saved with `env ... --hangar` since it last started takes effect.
 - **It is the user's call.** It ends other people's sessions and the agents they left
-  running, and a Hangar is the team's, so somebody else may be working in it right now.
+  running, and a Hangar is the organization's, so somebody else may be working in it right now.
   Ask the user before restarting one, and say what it stops. For the Hangar you are
   running in, see below.
 - **Poll until it is back, and stop.** `status` reads `deploying`, then `ready`; a
@@ -430,14 +430,14 @@ set to the Hangar's name; when it is set, you are inside that Hangar. Then:
 - **To let the user open a dev server you started**, it needs a public port on this
   Hangar, `outplane hangar port set "$HANGAR_NAME" <port>:http:public`, which anyone on
   the internet can open. Say so, bind the server to `0.0.0.0`, then give them that port's
-  `url` from `ports` in the result. A private port is for the team's applications only.
+  `url` from `ports` in the result. A private port is for the organization's applications only.
 - **If `outplane whoami` fails**, the CLI there has no credential. Ask the user to run
   `outplane login` in one of the Hangar's windows: there is no browser on a Hangar, so it
   prints a console link and reads a token they paste, a step for the person and not for
   you. Or ask them to add an API token as `OUTPLANE_TOKEN` on the Hangar's Environment
   tab in the console, which reaches this shell only after the Hangar restarts and so
   ends this session. **Never ask them to paste a token into the chat.** Either way,
-  everyone who can open the Hangar can use that credential, with a team token's access;
+  everyone who can open the Hangar can use that credential, with an organization token's access;
   say so.
 
 ## Deleting
@@ -454,13 +454,13 @@ runs. Relay
 
 - **There is no undelete and no retention window.** The disk goes with the Hangar, and
   with it everything its agents wrote and nobody pushed elsewhere.
-- **It is the team's.** Somebody else may be working in it right now, and anyone
+- **It is the organization's.** Somebody else may be working in it right now, and anyone
   connected is disconnected.
 - **Nothing stops a deletion.** A running Hangar, one with people in its session and
   one that failed to start are all deleted the same way.
 
 `--confirm-name` is matched against the permanent lower-case name, not the display name.
-Afterwards the name is free again, for a Hangar or an application, and the team has room
+Afterwards the name is free again, for a Hangar or an application, and the organization has room
 for another Hangar.
 
 ## What does not exist

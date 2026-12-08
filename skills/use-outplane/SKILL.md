@@ -4,7 +4,7 @@ description: >
   Operate Out Plane: deploy applications, read logs, requests and metrics, manage
   environment variables, ports, custom domains, volumes, managed PostgreSQL, S3
   compatible buckets and their access keys, IP access and registry credentials, and
-  create, inspect or delete Hangars, the team's cloud machines for coding agents. Use
+  create, inspect or delete Hangars, the organization's cloud machines for coding agents. Use
   whenever the user mentions Out Plane, the `outplane` CLI, deploying or redeploying an
   app, a build that failed, an app that is down or unreachable, environment variables, a
   custom domain, a connection string, a persistent disk, a bucket, object storage,
@@ -13,14 +13,14 @@ description: >
   buckets on another storage provider.
 metadata:
   author: Out Plane
-  version: "0.8.0"
+  version: "0.9.0"
   category: deployment
 ---
 
 # Use Out Plane
 
 Out Plane runs applications, managed PostgreSQL databases, S3 compatible buckets, and
-Hangars: cloud machines the team's coding agents work on. Everything is done with one
+Hangars: cloud machines the organization's coding agents work on. Everything is done with one
 binary, `outplane`, built to be driven by a program: structured output, a stable
 exit-code contract, and a machine-readable description of itself.
 
@@ -55,19 +55,20 @@ Three rules follow, and they matter more than anything else in this file:
 
 ## Resource model
 
-- **Team** owns everything and is the billing scope. A credential belongs to one team.
+- **Organization** owns everything and is the billing scope. A credential belongs to one
+  organization.
 - **Application** is one deployable thing: a repository to build, or an image to run.
   Its name is permanent and appears in its address; the display name is only a label.
 - **Deployment** is one attempt to build and ship an application.
 - **Port** is what an application serves on. Private unless it says otherwise.
 - **Custom domain** is a host, and optionally a path, pointing at one port.
 - **Volume** is a disk that survives deployments.
-- **Bucket** is S3 compatible storage for files, owned by the team and reached by any S3
+- **Bucket** is S3 compatible storage for files, owned by the organization and reached by any S3
   client holding one of its **access keys**. A key opens that one bucket only.
 - **Managed database** is a PostgreSQL instance holding roles and databases.
 - **IP access profile** is a list of networks allowed to reach an application, or to
   connect to a managed database.
-- **Hangar** is a cloud machine for coding agents that the team shares: the agents
+- **Hangar** is a cloud machine for coding agents that the organization shares: the agents
   chosen at creation, a disk that keeps its files, and one terminal session that keeps
   running. It is not an application and no `app` command reaches one, but its name
   comes from the same set as the applications'.
@@ -86,7 +87,7 @@ Getting something running?
 
 ```
 Somewhere for coding agents to work, rather than something to serve?
-├─ A machine for the team's agents → outplane hangar create <name>   (a Hangar, not an app)
+├─ A machine for the organization's agents → outplane hangar create <name>   (a Hangar, not an app)
 ├─ With a repository on it         → outplane hangar create <name> --repo owner/name --branch main   (cloned once)
 ├─ Is it ready, what is on it      → outplane hangar get <name> --json
 ├─ Get into its terminal           → hand the user: outplane hangar connect <name>
@@ -137,15 +138,15 @@ Something is wrong?
 
 ## Preflight
 
-One call answers who, which team, and where that came from:
+One call answers who, which organization, and where that came from:
 
 ```bash
 outplane status --json
 ```
 
 It exits `0` even when nothing is configured: the findings are in the fields, not the
-exit code. Branch on `signedIn`, `expired` and `teamSource`. Use `outplane whoami` when
-you want a command that fails on a missing credential.
+exit code. Branch on `signedIn` and `orgSource`. Use `outplane whoami` when you want a
+command that fails on a missing credential, or a revoked token.
 
 Skip it when the intent is to deploy or to sign in. `outplane login` opens the console
 and waits for approval; `deploy create` reports a missing credential itself.
@@ -228,7 +229,7 @@ Load one reference. Two at most.
 | Find out what it is doing, or why it broke | `references/operate.md` | `logs`, `requests`, `metrics`, `app shell`, `app instances`, `app scale`, `app pause`, `app resume` |
 | Create, inspect, rename or delete an application | `references/manage.md` | `app`, `registry` |
 | Give coding agents a machine of their own, get into one, open its ports, change its variables, see what it uses, or pause it | `references/hangars.md` | `hangar`, `hangar port`, `env --hangar`, `hangar metrics`, `hangar pause` |
-| Sign in, switch team, link a directory | `references/session.md` | `login`, `link`, `team`, `status`, `whoami`, `repos`, `update`, `api` |
+| Sign in, switch organization, link a directory | `references/session.md` | `login`, `link`, `org`, `status`, `whoami`, `repos`, `update`, `api` |
 | Understand a failure | `references/errors.md` | exit codes, the error object, every error code |
 | Run this in a pipeline | `references/ci.md` | no terminal, no keychain, `OUTPLANE_TOKEN` |
 
@@ -269,7 +270,7 @@ outplane schema | jq -r '.commands[] | select(.risk == "read") | .name'
 
 Report three things, briefly:
 
-1. What was done, and to which application and team.
+1. What was done, and to which application and organization.
 2. The result: the state, the address, the identifier.
 3. What is next, or that there is nothing left to do.
 
